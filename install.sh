@@ -366,7 +366,7 @@ install_modern_tools() {
         "bat:bat:batcat:bat:better cat"
         "zoxide:zoxide:zoxide:zoxide:smart cd"
         "git-delta:git-delta:delta:delta:beautiful git diffs"
-        "tldr:tldr:tldr:tldr:quick cheat sheets"
+        "tldr:tlrc:tldr:tldr:quick cheat sheets"
     )
 
     # Tools only available via brew on macOS (GitHub release on Linux)

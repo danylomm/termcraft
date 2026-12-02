@@ -46,6 +46,7 @@ Automated setup for a modern, powerful terminal environment with zsh, oh-my-zsh,
 - **yazi** - Terminal file manager
 - **glow** - Markdown renderer
 - **lazygit** - Terminal UI for git
+- **macmon** - Apple Silicon CPU/GPU/power monitor, no sudo needed (Apple Silicon Macs only)
 
 ### Custom Aliases & Functions
 - `view` - Quick image viewer using feh

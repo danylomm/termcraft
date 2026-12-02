@@ -380,6 +380,11 @@ install_modern_tools() {
         "lazygit:lazygit:git terminal UI"
     )
 
+    # Apple Silicon Mac only
+    if [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "arm64" ]; then
+        brew_only_tools+=("macmon:macmon:Apple Silicon performance monitor")
+    fi
+
     # Tools that need GitHub binary installation on Linux
     # Format: "repo:binary_name:asset_pattern:description"
     local github_tools=()

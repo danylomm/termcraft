@@ -299,22 +299,30 @@ install_from_github() {
         return 1
     fi
 
-    # Extract and install
-    cd "$tmp_dir"
+    # Extract and install (no cd: keep the caller's working directory intact,
+    # otherwise an early return leaves the shell inside a deleted tmp dir)
     case "$filename" in
         *.tar.gz|*.tgz)
-            tar -xzf "$filename"
+            tar -xzf "$tmp_dir/$filename" -C "$tmp_dir"
             ;;
         *.tar.xz)
-            tar -xJf "$filename"
+            tar -xJf "$tmp_dir/$filename" -C "$tmp_dir"
             ;;
         *.zip)
-            unzip -q "$filename"
+            if command_exists unzip; then
+                unzip -q "$tmp_dir/$filename" -d "$tmp_dir"
+            elif command_exists python3; then
+                python3 -m zipfile -e "$tmp_dir/$filename" "$tmp_dir"
+            else
+                log_warning "Need unzip or python3 to extract $filename"
+                rm -rf "$tmp_dir"
+                return 1
+            fi
             ;;
         *)
             # Assume it's a raw binary
-            chmod +x "$filename"
-            sudo mv "$filename" "/usr/local/bin/$binary_name"
+            chmod +x "$tmp_dir/$filename"
+            sudo mv "$tmp_dir/$filename" "/usr/local/bin/$binary_name"
             rm -rf "$tmp_dir"
             log_success "$binary_name installed"
             return 0
@@ -324,11 +332,11 @@ install_from_github() {
     # Find and install the binary
     local binary_path
     if [ -n "$extract_path" ]; then
-        binary_path="$extract_path"
+        binary_path="$tmp_dir/${extract_path#./}"
     else
-        binary_path=$(find . -name "$binary_name" -type f -executable 2>/dev/null | head -1)
+        binary_path=$(find "$tmp_dir" -name "$binary_name" -type f -executable 2>/dev/null | head -1)
         if [ -z "$binary_path" ]; then
-            binary_path=$(find . -name "$binary_name" -type f 2>/dev/null | head -1)
+            binary_path=$(find "$tmp_dir" -name "$binary_name" -type f 2>/dev/null | head -1)
         fi
     fi
 
@@ -342,7 +350,6 @@ install_from_github() {
         return 1
     fi
 
-    cd - >/dev/null
     rm -rf "$tmp_dir"
     return 0
 }

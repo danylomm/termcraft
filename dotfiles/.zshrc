@@ -111,3 +111,5 @@ command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 # Use this file for GPU configs, secrets, and other machine-specific settings
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 export PATH="$HOME/bin:$PATH"
+
+[[ -d "$HOME/.pixi/bin" ]] && export PATH="$HOME/.pixi/bin:$PATH"

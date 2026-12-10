@@ -61,6 +61,21 @@ source $ZSH/oh-my-zsh.sh
 # fzf keybindings/completion if present
 [ -f "$HOME/.fzf.zsh" ] && source "$HOME/.fzf.zsh"
 
+# Extended-key safety net: apps that enable the kitty keyboard protocol or
+# modifyOtherKeys can leave them on after a crash or dropped SSH session.
+bindkey '^[[117;5u'    backward-kill-line   # Ctrl+U
+bindkey '^[[27;5;117~' backward-kill-line
+bindkey '^[[119;5u'    backward-kill-word   # Ctrl+W
+bindkey '^[[27;5;119~' backward-kill-word
+bindkey '^[[127;5u'    backward-kill-word   # Ctrl+Backspace
+bindkey '^[[127;3u'    backward-kill-word   # Alt+Backspace
+bindkey '^[[27;3;127~' backward-kill-word
+alias fixkeys="printf '\e[<u\e[>4m'"
+# Turn both modes off before every prompt. The trailing SGR reset covers
+# terminals that misread \e[>4m as "underline on".
+_reset_extended_keys() { [[ -w "$TTY" ]] && printf '\e[<u\e[>4m\e[0m' > "$TTY" }
+precmd_functions+=(_reset_extended_keys)
+
 # fzf-tab is already loaded via plugins=() above — no need to source again
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.

@@ -27,7 +27,8 @@ fi
 #   tip    print one random tip. Also runs in each new terminal unless TERMCRAFT_STARTUP_TIP=false.
 # This sits above the p10k instant prompt block on purpose: that's the only place p10k lets startup
 # code print without its "console output during zsh initialization" warning.
-TERMCRAFT_TIPS="${${(%):-%x}:A:h:h}/scripts/tips.txt"   # repo path, resolved through the ~/.zshrc symlink
+TERMCRAFT_DIR="${${(%):-%x}:A:h:h}"   # the termcraft repo, found through the ~/.zshrc symlink
+TERMCRAFT_TIPS="$TERMCRAFT_DIR/scripts/tips.txt"
 
 # Parse tips.txt ("tool | description | command") into "command<TAB>tool<TAB>description" rows
 _termcraft_tips_rows() {
@@ -147,6 +148,47 @@ fzf-alias() {
 }
 alias als='fzf-alias'
 # `tips` and `tip` (the termcraft cheat sheet) are defined near the top of this file
+
+# termcraft update: pull the latest termcraft and reload the shell. termcraft reload: just reload.
+termcraft() {
+  case $1 in
+    update)
+      local old new
+      old=$(git -C "$TERMCRAFT_DIR" rev-parse HEAD) || return 1
+      if ! git -C "$TERMCRAFT_DIR" pull --ff-only --quiet; then
+        echo "termcraft: git pull failed in ${(D)TERMCRAFT_DIR}, nothing was changed or reloaded" >&2
+        return 1
+      fi
+      new=$(git -C "$TERMCRAFT_DIR" rev-parse HEAD)
+      if [[ $old == $new ]]; then
+        echo "termcraft is already up to date"
+        return 0
+      fi
+      echo "termcraft updated:"
+      git -C "$TERMCRAFT_DIR" log --oneline --no-decorate "$old..$new" | sed 's/^/  /'
+      # New tools or plugins only arrive through install.sh; it asks for sudo, so suggest rather than run it
+      if ! git -C "$TERMCRAFT_DIR" diff --quiet "$old" "$new" -- install.sh scripts/plugin-urls.sh; then
+        echo "install.sh or the plugin list changed: run ${(D)TERMCRAFT_DIR}/install.sh to install anything new"
+      fi
+      termcraft reload
+      ;;
+    reload)
+      # exec replaces this shell, which would orphan background jobs
+      zmodload zsh/parameter 2>/dev/null
+      if (( ${#jobstates} )); then
+        echo "termcraft: this shell has background jobs (see: jobs). Finish them, then run: termcraft reload" >&2
+        return 1
+      fi
+      [[ -o login ]] && exec zsh -l
+      exec zsh
+      ;;
+    *)
+      echo "usage: termcraft update   pull the latest termcraft and reload the shell"
+      echo "       termcraft reload   reload the shell, e.g. after editing ~/.zshrc.local"
+      [[ -z $1 || $1 == help ]]
+      ;;
+  esac
+}
 
 # Modern CLI tool aliases (Ubuntu uses different binary names)
 command -v fdfind >/dev/null 2>&1 && alias fd='fdfind'

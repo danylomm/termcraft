@@ -51,6 +51,7 @@ Automated setup for a modern, powerful terminal environment with zsh, oh-my-zsh,
 ### Custom Aliases & Functions
 - `view` - Quick image viewer using feh
 - `als` - Interactive alias browser with fzf
+- `termcraft update` / `termcraft reload` - Pull the latest termcraft and reload the shell, or just reload (see [Updating](#updating))
 - `tips` / `tip` - Cheat sheet for every termcraft tool, plus a random tip in each new terminal (see [Learning the Tools](#learning-the-tools))
 - `ls` / `ll` / `la` / `lt` - eza listing, long + git status, long incl. hidden, 2-level tree (when eza is installed)
 - `fd` / `bat` - Aliases for `fdfind` / `batcat` (Debian/Ubuntu binary names)
@@ -77,6 +78,21 @@ After installation:
 1. Restart your terminal (or run `exec zsh`)
 2. If first time using Powerlevel10k, run `p10k configure` to customize your prompt
 3. Enjoy your new terminal!
+
+### Updating
+
+```bash
+termcraft update
+```
+
+This pulls the latest termcraft from git, lists the new commits and reloads your shell, so the changes apply right away. More details:
+- It only fast-forwards. If the machine has local commits that aren't on the remote, it stops and changes nothing, so you can merge or rebase yourself.
+- If `install.sh` or the plugin list changed, it tells you to run `./install.sh` to install the new tools. It doesn't run the installer for you, because the installer asks for sudo.
+- It won't reload a shell that has background jobs running, since reloading would orphan them.
+
+`termcraft reload` reloads the shell without pulling, for example after you edit `~/.zshrc.local`.
+
+On a machine whose termcraft predates this command, update once by hand: run `git pull` in the termcraft folder, then `exec zsh`.
 
 ## What the Install Script Does
 
@@ -195,7 +211,7 @@ Edit `dotfiles/.zshrc` to add your own:
 
 After making changes, either:
 - Run `./install.sh` again (will symlink the updated file)
-- Or manually reload: `source ~/.zshrc`
+- Or reload your shell: `termcraft reload`
 
 ### Customizing Powerlevel10k
 

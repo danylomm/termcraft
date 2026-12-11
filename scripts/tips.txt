@@ -122,5 +122,7 @@ zsh       | copy current folder path (needs clipboard)   | copypath
 zsh       | copy a file's contents (needs clipboard)     | copyfile FILE
 tldr      | short examples for any command               | tldr tar
 tldr      | refresh tldr's offline pages                 | tldr -u
+termcraft | update termcraft and reload the shell        | termcraft update
+termcraft | reload the shell after editing config       | termcraft reload
 termcraft | browse all your aliases                      | als
 termcraft | this cheat sheet, pre-filtered               | tips disk

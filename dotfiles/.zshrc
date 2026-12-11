@@ -1,3 +1,7 @@
+# termcraft settings. To change one on a single machine only, export it from ~/.zshenv instead
+# (zsh reads ~/.zshenv before this file; ~/.zshrc.local loads too late for settings used at startup).
+: ${TERMCRAFT_STARTUP_TIP:=true}   # random tip in each new terminal; false to turn off
+
 # Fix for Ghostty and other terminals - ensure 256 color support
 export TERM=xterm-256color
 
@@ -15,6 +19,57 @@ if [[ "$OSTYPE" == linux* ]]; then
   locale -a 2>/dev/null | tr '[:upper:]' '[:lower:]' | tr -d '-' | grep -qxF "$_want_locale" \
     || export LANG=C.UTF-8 LC_ALL=C.UTF-8
   unset _want_locale
+fi
+
+# Cheat sheet for the termcraft tools (scripts/tips.txt):
+#   tips   browse all tips; `tips disk` starts with a search. Enter puts the command on your prompt
+#          so you can replace the CAPS placeholders and run it.
+#   tip    print one random tip. Also runs in each new terminal unless TERMCRAFT_STARTUP_TIP=false.
+# This sits above the p10k instant prompt block on purpose: that's the only place p10k lets startup
+# code print without its "console output during zsh initialization" warning.
+TERMCRAFT_TIPS="${${(%):-%x}:A:h:h}/scripts/tips.txt"   # repo path, resolved through the ~/.zshrc symlink
+
+# Parse tips.txt ("tool | description | command") into "command<TAB>tool<TAB>description" rows
+_termcraft_tips_rows() {
+  awk '
+    /^[[:space:]]*(#|$)/ { next }
+    match($0, / +\| +/) {
+      tool = substr($0, 1, RSTART - 1); rest = substr($0, RSTART + RLENGTH)
+      if (!match(rest, / +\| +/)) next
+      desc = substr(rest, 1, RSTART - 1); cmd = substr(rest, RSTART + RLENGTH)
+      printf "%s\t%s\t%s\n", cmd, tool, desc
+    }' "$TERMCRAFT_TIPS"
+}
+
+tips() {
+  [[ -r $TERMCRAFT_TIPS ]] || { echo "tips: can't read $TERMCRAFT_TIPS" >&2; return 1; }
+  local sel cmd
+  # Rows become "command<TAB>aligned display"; fzf shows the display and we take the command back
+  sel=$(_termcraft_tips_rows | awk -F'\t' '{ printf "%s\t%-10s %-44s  %s\n", $1, $2, $3, $1 }' |
+    fzf --delimiter='\t' --with-nth=2 --query="$*" --height=60% --reverse \
+        --header='Enter: put the command on your prompt (replace CAPS placeholders) · Esc: close' \
+        --preview='printf "%s\n" {1}' --preview-window='down,1,wrap') || return 0
+  cmd=${sel%%$'\t'*}
+  if [[ $cmd == key:* ]]; then
+    print -r -- "${cmd#key: }"   # a keystroke, nothing to insert
+  else
+    print -rz -- "$cmd"
+  fi
+}
+
+tip() {
+  [[ -r $TERMCRAFT_TIPS ]] || return 1
+  local -a rows=(${(f)"$(_termcraft_tips_rows)"})
+  (( $#rows )) || return 1
+  local -a f=("${(@ps:\t:)rows[RANDOM % $#rows + 1]}")   # command, tool, description
+  # Raw escape codes, not print -P: with prompt_subst on, backticks in a tip would be executed
+  print -r -- $'\e[2m'tip$'\e[0m' $'\e[36m'"$f[2]"$'\e[0m' "$f[3]:" \
+    $'\e[1m'"${f[1]#key: }"$'\e[0m' $'\e[2m'"· more: tips"$'\e[0m'
+}
+
+# Startup tip: only in a real terminal, never for `zsh -i -c ...` (editors run that to read your env)
+if [[ $TERMCRAFT_STARTUP_TIP != (false|0|no|off) && -t 1 && -z $ZSH_EXECUTION_STRING ]]; then
+  tip
 fi
 
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
@@ -91,10 +146,14 @@ fzf-alias() {
   [[ -n "$sel" ]] && print -z "$sel"
 }
 alias als='fzf-alias'
+# `tips` and `tip` (the termcraft cheat sheet) are defined near the top of this file
 
 # Modern CLI tool aliases (Ubuntu uses different binary names)
 command -v fdfind >/dev/null 2>&1 && alias fd='fdfind'
 command -v batcat >/dev/null 2>&1 && alias bat='batcat'
+
+# fd as find (interactive shells only; scripts keep real find). Use `command find` or `\find` for GNU/BSD find
+command -v fd >/dev/null 2>&1 && alias find='fd'
 
 # eza as ls (overrides oh-my-zsh's ls/ll/la)
 if command -v eza >/dev/null 2>&1; then

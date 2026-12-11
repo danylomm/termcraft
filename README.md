@@ -51,8 +51,10 @@ Automated setup for a modern, powerful terminal environment with zsh, oh-my-zsh,
 ### Custom Aliases & Functions
 - `view` - Quick image viewer using feh
 - `als` - Interactive alias browser with fzf
+- `tips` / `tip` - Cheat sheet for every termcraft tool, plus a random tip in each new terminal (see [Learning the Tools](#learning-the-tools))
 - `ls` / `ll` / `la` / `lt` - eza listing, long + git status, long incl. hidden, 2-level tree (when eza is installed)
 - `fd` / `bat` - Aliases for `fdfind` / `batcat` (Debian/Ubuntu binary names)
+- `find` - Runs `fd` (when fd is installed); use `command find` or `\find` for the original
 
 ### Shell Behavior
 - **Locale fallback** - Uses `C.UTF-8` when the configured locale (default `en_US.UTF-8`) isn't generated, e.g. on fresh Ubuntu/DGX installs
@@ -118,8 +120,56 @@ termcraft/
 │   ├── .zshrc            # Zsh configuration
 │   └── .p10k.zsh         # Powerlevel10k theme config
 └── scripts/
-    └── plugin-urls.sh    # Plugin repository URLs
+    ├── plugin-urls.sh    # Plugin repository URLs
+    └── tips.txt          # Cheat sheet behind the `tips` and `tip` commands
 ```
+
+## Learning the Tools
+
+termcraft installs a lot of tools. Two commands help you learn them by using them.
+
+### `tips`: searchable cheat sheet
+
+```bash
+tips              # browse every tip
+tips disk         # start with a search
+tips find folder
+```
+
+Type what you want to do, not the tool's name: "replace" finds `sd`, "disk" finds `dust`, "kill" finds the fzf process picker. Press **Enter** and the command lands on your prompt, ready to edit. Words in CAPS (`NAME`, `FILE`, `URL`, ...) are placeholders to replace before you run it. For keyboard shortcuts (like `Alt-C` or the lazygit keys), Enter prints the keys to press instead.
+
+### Random tip in each new terminal
+
+Every new terminal starts with one random tip above the prompt:
+
+```
+tip zoxide jump to a folder you've visited before: z NAME · more: tips
+```
+
+Run `tip` to see another one at any time. The startup tip only appears in a real terminal. Commands like `zsh -i -c ...`, which editors use to read your environment, stay silent.
+
+**Turning it off:**
+
+- **On every machine that uses your termcraft repo:** set the value in the settings line at the top of `dotfiles/.zshrc`:
+  ```bash
+  : ${TERMCRAFT_STARTUP_TIP:=false}
+  ```
+- **On one machine only:** add this line to `~/.zshenv` (create the file if it doesn't exist):
+  ```bash
+  export TERMCRAFT_STARTUP_TIP=false
+  ```
+
+`~/.zshrc.local` doesn't work for this setting. It loads at the end of `.zshrc`, after the tip has already printed. The tip has to print before Powerlevel10k's instant prompt, because that's the only place where startup output doesn't trigger p10k's "console output during zsh initialization" warning.
+
+### Adding your own tips
+
+Add a line to `scripts/tips.txt`:
+
+```
+tool      | what you want to do (under 45 characters)  | command
+```
+
+Only the first two ` | ` separate the columns, so the command itself can contain pipes. Start the command with `key:` if it's a keystroke rather than something to run. Changes show up right away: there's nothing to reload.
 
 ## Customization
 
@@ -163,6 +213,7 @@ cp ~/.p10k.zsh /path/to/termcraft/dotfiles/.p10k.zsh
 
 This repository contains **only portable configurations**. For machine-specific settings (GPU configs, laptop-specific tweaks, etc.), add them to:
 - `~/.zshrc.local` - Sourced automatically if it exists
+- `~/.zshenv` - For termcraft settings that are needed before the prompt starts, like `TERMCRAFT_STARTUP_TIP` (see [Learning the Tools](#learning-the-tools))
 - Or append to your local `~/.zshrc` after symlinking
 
 Example `~/.zshrc.local`:

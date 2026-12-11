@@ -1,0 +1,126 @@
+# termcraft tips: the cheat sheet behind the `tips` command (see dotfiles/.zshrc).
+# Format: tool | what you want to do | command
+# Only the first two " | " split columns, so commands may contain pipes.
+# Commands starting with "key:" are keystrokes: tips shows them instead of inserting them.
+# CAPS words (NAME, FILE, TEXT, URL, ...) are placeholders to replace before running.
+# Keep descriptions under 45 characters so the columns line up.
+
+## Finding files and folders
+fd        | find folders by name                         | fd -t d NAME
+fd        | find files and folders by part of the name   | fd NAME
+fd        | find files by extension                      | fd -e py
+fd        | exact name only, no partial matches          | fd -g 'NAME'
+fd        | include hidden and .gitignored files         | fd -u NAME
+fd        | search inside a given folder                 | fd NAME FOLDER
+fd        | limit how deep to search                     | fd -d 2 NAME
+fd        | files changed in the last day                | fd -t f --changed-within 1d
+fd        | files bigger than 100 MB                     | fd -t f -S +100m
+fd        | stay on one filesystem, skip other mounts    | fd --one-file-system NAME /
+fd        | run one command on all results               | fd -e py -X wc -l
+fd        | `find` runs fd; real find still works        | command find . -name 'NAME'
+
+## Searching inside files
+rg        | search text in all files below here          | rg 'TEXT'
+rg        | ignore upper/lower case                      | rg -i 'TEXT'
+rg        | search only one file type                    | rg -t py 'TEXT'
+rg        | search only files matching a pattern         | rg -g '*.yaml' 'TEXT'
+rg        | list files that contain a match              | rg -l 'TEXT'
+rg        | show lines around each match                 | rg -C 3 'TEXT'
+rg        | literal text, no regex                       | rg -F 'a.b(c)'
+rg        | include hidden and .gitignored files         | rg -uu 'TEXT'
+rg        | count matches per file                       | rg -c 'TEXT'
+rg        | preview a replacement (changes nothing)      | rg 'OLD' -r 'NEW'
+
+## Fuzzy finding
+fzf       | insert a file path picked by fuzzy search    | key: Ctrl-T, type part of the name, Enter
+fzf       | cd into a folder picked by fuzzy search      | key: Alt-C, type part of the name, Enter
+fzf       | fuzzy search your command history            | key: Ctrl-R, type any part of the command
+fzf       | fuzzy-pick paths for any command             | key: type a command, then ** and Tab (e.g. vim **)
+fzf       | pick a process to kill                       | key: type kill -9 ** then press Tab
+fzf       | open a fuzzy-picked file in your editor      | ${EDITOR:-vi} "$(fzf)"
+fzf-tab   | fuzzy menu for every Tab completion          | key: press Tab after cd, git checkout, ssh, ...
+
+## Jumping between folders
+zoxide    | jump to a folder you've visited before       | z NAME
+zoxide    | pick from visited folders with fzf           | zi
+zoxide    | narrow down with more words                  | z WORD1 WORD2
+zoxide    | go back to the previous folder               | z -
+zoxide    | see which folders zoxide knows               | zoxide query -ls
+
+## Listing and viewing
+eza       | long list with git status                    | ll
+eza       | include hidden files                         | la
+eza       | tree, 2 levels deep                          | lt
+eza       | deeper tree, skipping noisy folders          | eza --tree --level=4 -I 'node_modules|.git|__pycache__'
+eza       | newest files at the bottom                   | ll -s modified
+eza       | biggest files at the bottom                  | ll -s size
+eza       | folders only                                 | eza -D
+bat       | view a file with syntax highlighting         | bat FILE
+bat       | show only some lines                         | bat -r 10:40 FILE
+bat       | reveal tabs, spaces and line endings         | bat -A FILE
+bat       | plain output for copying                     | bat -p FILE
+bat       | highlight another command's output           | CMD | bat -l json
+bat       | only lines changed since the last commit     | bat -d FILE
+glow      | read a Markdown file nicely                  | glow README.md
+glow      | page through a long Markdown file            | glow -p FILE.md
+glow      | browse Markdown files in this folder         | glow
+
+## Git
+delta     | git diffs are shown with delta               | git diff
+delta     | jump between files in a long diff            | key: n / N while viewing a git diff
+delta     | side-by-side diff                            | git -c delta.side-by-side=true diff
+delta     | compare any two files                        | delta FILE1 FILE2
+lazygit   | full git UI for the current repo             | lazygit
+lazygit   | the main lazygit keys                        | key: Space stage, c commit, P push, p pull, ? all keys
+git       | git status                                   | gst
+git       | stage everything                             | gaa
+git       | commit with a message                        | gcmsg 'MESSAGE'
+git       | create and switch to a new branch            | gcb BRANCH
+git       | push                                         | gp
+git       | pull                                         | gl
+git       | compact graph of the history                 | glog
+
+## System
+btop      | CPU, memory, disk and network monitor        | btop
+btop      | filter processes inside btop                 | key: f to filter, Esc for menu, q to quit
+nvitop    | interactive GPU monitor                      | nvitop
+nvitop    | one-shot GPU summary                         | nvitop -1
+procs     | list processes (better ps)                   | procs
+procs     | find processes by name                       | procs NAME
+procs     | show processes as a tree                     | procs --tree
+procs     | heaviest CPU users first                     | procs --sortd cpu
+procs     | watch processes live                         | procs -w
+dust      | what's using the disk space here             | dust
+dust      | only the top-level folders                   | dust -d 1
+dust      | show more entries                            | dust -n 50
+
+## Editing text
+sd        | replace text in a file (in place)            | sd 'OLD' 'NEW' FILE
+sd        | preview a replacement first                  | sd -p 'OLD' 'NEW' FILE
+sd        | literal text, no regex                       | sd -F 'a.b' 'NEW' FILE
+sd        | replace in all .py files (edits them)        | fd -e py -X sd 'OLD' 'NEW'
+sd        | replace in piped text                        | echo 'hello world' | sd 'world' 'there'
+
+## HTTP
+xh        | GET a URL, pretty-printed                    | xh URL
+xh        | call localhost by port                       | xh :8000/PATH
+xh        | POST JSON (= for text, := for numbers)       | xh POST URL name=NAME count:=3
+xh        | send a header                                | xh URL 'Authorization:Bearer TOKEN'
+xh        | show only the response body                  | xh -b URL
+xh        | download a file                              | xh -d URL
+
+## File manager
+yazi      | terminal file manager                        | yazi
+yazi      | move, select, copy, paste                    | key: arrows or hjkl, Space select, y copy, x cut, p paste, d trash
+yazi      | search and jump inside yazi                  | key: s by name, S by content, z fzf, Z zoxide, F1 help
+
+## Shell
+zsh       | accept the grey autosuggestion               | key: Right arrow or End
+zsh       | put sudo in front of the last command        | key: Esc Esc
+zsh       | extract any archive                          | extract FILE.tar.gz
+zsh       | copy current folder path (needs clipboard)   | copypath
+zsh       | copy a file's contents (needs clipboard)     | copyfile FILE
+tldr      | short examples for any command               | tldr tar
+tldr      | refresh tldr's offline pages                 | tldr -u
+termcraft | browse all your aliases                      | als
+termcraft | this cheat sheet, pre-filtered               | tips disk

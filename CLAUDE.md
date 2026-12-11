@@ -69,6 +69,8 @@ command -v fdfind >/dev/null 2>&1 && alias fd='fdfind'
 
 2. For Linux-only GitHub releases, add to `github_tools` array with asset pattern regex.
 
+3. Add a few task-oriented lines to `scripts/tips.txt` (the `tips` cheat sheet): `tool | what you want to do | command`, description under 45 characters, verified against the installed version's `--help`.
+
 ## Adding New Plugins
 
 1. Add plugin name to `PLUGIN_NAMES` array in `scripts/plugin-urls.sh`

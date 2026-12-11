@@ -598,7 +598,7 @@ main() {
     log_info "Next steps:"
     echo "  1. Restart your terminal (or run: exec zsh)"
     echo "  2. If this is your first time, run 'p10k configure' to customize your prompt"
-    echo "  3. Enjoy your new terminal setup!"
+    echo "  3. Run 'tips' to browse examples for every installed tool"
     echo ""
 }
 

@@ -126,11 +126,28 @@ bindkey '^[[27;5;119~' backward-kill-word
 bindkey '^[[127;5u'    backward-kill-word   # Ctrl+Backspace
 bindkey '^[[127;3u'    backward-kill-word   # Alt+Backspace
 bindkey '^[[27;3;127~' backward-kill-word
-alias fixkeys="printf '\e[<u\e[>4m'"
-# Turn both modes off before every prompt. The trailing SGR reset covers
+# The same goes for mouse tracking (stray "35;80;12M" text when the mouse
+# moves) and focus reporting (stray ^[[I / ^[[O). Bracketed paste (2004) is
+# left alone because zsh manages it itself.
+_TERM_MODES_OFF=$'\e[<u\e[>4m\e[?1000l\e[?1002l\e[?1003l\e[?1005l\e[?1006l\e[?1015l\e[?1004l\e[0m'
+alias fixkeys='printf "%s" "$_TERM_MODES_OFF" > "$TTY"'
+# Turn all of these off before every prompt. The trailing SGR reset covers
 # terminals that misread \e[>4m as "underline on".
-_reset_extended_keys() { [[ -w "$TTY" ]] && printf '\e[<u\e[>4m\e[0m' > "$TTY" }
+_reset_extended_keys() { [[ -w "$TTY" ]] && printf '%s' "$_TERM_MODES_OFF" > "$TTY" }
 precmd_functions+=(_reset_extended_keys)
+# If a mouse report still reaches the line editor (a mode turned on while the
+# prompt is up), swallow the whole report and turn tracking off.
+_swallow_mouse_report() {
+  local c n=0
+  while (( n++ < 32 )) && read -k 1 -t 0.05 c && [[ $c != [Mm] ]]; do :; done
+  _reset_extended_keys
+}
+zle -N _swallow_mouse_report
+bindkey '^[[<' _swallow_mouse_report
+_swallow_focus_event() { _reset_extended_keys }
+zle -N _swallow_focus_event
+bindkey '^[[I' _swallow_focus_event
+bindkey '^[[O' _swallow_focus_event
 
 # fzf-tab is already loaded via plugins=() above — no need to source again
 

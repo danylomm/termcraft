@@ -207,6 +207,29 @@ termcraft() {
   esac
 }
 
+# Stale config notice: a shell keeps the config it started with, so a git pull, merge or edit
+# doesn't reach shells that are already open. When a config file changes after this shell
+# started, say so once before the next prompt.
+if zmodload -F zsh/stat b:zstat 2>/dev/null; then
+  _termcraft_config_files=("$TERMCRAFT_DIR/dotfiles/.zshrc" "$TERMCRAFT_DIR/dotfiles/.p10k.zsh" ~/.zshrc.local)
+  _termcraft_config_stamp() {   # sets REPLY to the files' modification times
+    local f; local -a m s
+    for f in $_termcraft_config_files; do
+      m=(); zstat -A m +mtime -- "$f" 2>/dev/null; s+=("${m[1]:--}")
+    done
+    REPLY=${(j: :)s}
+  }
+  _termcraft_config_stamp
+  _termcraft_config_loaded=$REPLY _termcraft_config_noticed=$REPLY
+  _termcraft_check_config() {
+    local REPLY; _termcraft_config_stamp
+    [[ $REPLY == $_termcraft_config_loaded || $REPLY == $_termcraft_config_noticed ]] && return
+    _termcraft_config_noticed=$REPLY
+    printf '\e[2mtermcraft\e[0m config changed since this shell started \e[2m·\e[0m run: \e[1mtermcraft reload\e[0m\n'
+  }
+  precmd_functions+=(_termcraft_check_config)
+fi
+
 # Modern CLI tool aliases (Ubuntu uses different binary names)
 command -v fdfind >/dev/null 2>&1 && alias fd='fdfind'
 command -v batcat >/dev/null 2>&1 && alias bat='batcat'

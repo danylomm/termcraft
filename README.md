@@ -92,6 +92,8 @@ This pulls the latest termcraft from git, lists the new commits and reloads your
 
 `termcraft reload` reloads the shell without pulling, for example after you edit `~/.zshrc.local`.
 
+Each shell keeps the config it started with. So `termcraft update` reloads only the shell you ran it in. When the termcraft `.zshrc`, `.p10k.zsh` or `~/.zshrc.local` changes after a shell started, that shell prints `termcraft config changed since this shell started · run: termcraft reload` once, before its next prompt.
+
 On a machine whose termcraft predates this command, update once by hand: run `git pull` in the termcraft folder, then `exec zsh`.
 
 ## What the Install Script Does

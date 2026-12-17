@@ -135,31 +135,15 @@ alias fixkeys='printf "%s" "$_TERM_MODES_OFF" > "$TTY"'
 # terminals that misread \e[>4m as "underline on".
 _reset_extended_keys() { [[ -w "$TTY" ]] && printf '%s' "$_TERM_MODES_OFF" > "$TTY" }
 precmd_functions+=(_reset_extended_keys)
-# Mouse reports that still reach the line editor (typed while an SSH session
-# hung, or a mode turned on while the prompt is up) are swallowed whole, and
-# tracking is turned off. The rest of a report is read with read-command, which
-# takes keys from zle's own input buffer. read -k reads the terminal directly
-# and misses bytes zle has already buffered, which lets the digits through.
+# If a mouse report still reaches the line editor (a mode turned on while the
+# prompt is up), swallow the whole report and turn tracking off.
 _swallow_mouse_report() {
-  local REPLY KEYS n=0
-  while (( n++ < 32 )); do
-    zle read-command || break
-    [[ $KEYS == [Mm] ]] && break
-    # Anything but digits and ';' is not part of a report: hand it back.
-    [[ $KEYS == [0-9\;] ]] || { zle -U -- "$KEYS"; break }
-  done
+  local c n=0
+  while (( n++ < 32 )) && read -k 1 -t 0.05 c && [[ $c != [Mm] ]]; do :; done
   _reset_extended_keys
 }
 zle -N _swallow_mouse_report
 bindkey '^[[<' _swallow_mouse_report
-# Legacy X10 reports: ESC [ M followed by three raw bytes.
-_swallow_x10_mouse_report() {
-  local REPLY KEYS
-  repeat 3 zle read-command
-  _reset_extended_keys
-}
-zle -N _swallow_x10_mouse_report
-bindkey '^[[M' _swallow_x10_mouse_report
 _swallow_focus_event() { _reset_extended_keys }
 zle -N _swallow_focus_event
 bindkey '^[[I' _swallow_focus_event

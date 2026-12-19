@@ -127,9 +127,15 @@ bindkey '^[[127;5u'    backward-kill-word   # Ctrl+Backspace
 bindkey '^[[127;3u'    backward-kill-word   # Alt+Backspace
 bindkey '^[[27;3;127~' backward-kill-word
 # The same goes for mouse tracking (stray "35;80;12M" text when the mouse
-# moves) and focus reporting (stray ^[[I / ^[[O). Bracketed paste (2004) is
-# left alone because zsh manages it itself.
-_TERM_MODES_OFF=$'\e[<u\e[>4m\e[?1000l\e[?1002l\e[?1003l\e[?1005l\e[?1006l\e[?1015l\e[?1004l\e[0m'
+# moves), focus reporting (stray ^[[I / ^[[O), color scheme reports (2031) and
+# the alternate screen, which would leave the prompt without scrollback.
+# Bracketed paste (2004) is left alone because zsh manages it itself.
+#
+# Kitty modes are a stack, one per screen, and apps may push several entries, so
+# \e[<99u empties it on the current screen and again on the main screen. \e7
+# (save cursor) goes before \e[?1049l because 1049l also restores the cursor:
+# on the main screen that puts it back where it was.
+_TERM_MODES_OFF=$'\e[<99u\e7\e[?1049l\e[<99u\e[>4m\e[?1000l\e[?1002l\e[?1003l\e[?1005l\e[?1006l\e[?1015l\e[?1004l\e[?2031l\e[0m'
 alias fixkeys='printf "%s" "$_TERM_MODES_OFF" > "$TTY"'
 # Turn all of these off before every prompt. The trailing SGR reset covers
 # terminals that misread \e[>4m as "underline on".
